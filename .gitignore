@@ -1,0 +1,16 @@
+# Environment
+.env
+
+# Local security / SaaS roadmap notes
+SECURITY_HARDENING_NOTES.md
+
+# Go build artifacts
+bin/
+*.exe
+*.test
+*.out
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

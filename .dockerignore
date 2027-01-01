@@ -1,0 +1,10 @@
+.git
+.github
+.env
+SECURITY_HARDENING_NOTES.md
+README.md
+docs
+tests
+*.test
+*.out
+bin

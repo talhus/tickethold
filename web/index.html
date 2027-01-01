@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketHold — Live Concurrency & Resilience Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>TicketHold</h1>
+        <p class="subtitle">Live Concurrency, Outbox, HMAC, IDOR &amp; Redis SSE Demo Console</p>
+      </div>
+      <div class="topbar-right">
+        <span id="sse-badge" class="badge badge-muted">SSE: connecting...</span>
+        <span id="instance-badge" class="badge badge-info">instance: —</span>
+        <button id="btn-reset" class="btn btn-secondary">Reset Event (5 seats)</button>
+      </div>
+    </header>
+
+    <p class="dev-note">
+      Note: Local demo uses header-based auth (<code>X-User-ID</code>) for interactive testing; production hardening notes are tracked separately.
+    </p>
+
+    <section class="metrics">
+      <div class="card metric-card">
+        <span class="label">Available Seats (Live SSE)</span>
+        <span id="metric-seats" class="value value-primary">—</span>
+        <span id="event-name" class="hint">TicketHold Launch Night</span>
+      </div>
+      <div class="card metric-card">
+        <span class="label">Reservations</span>
+        <div class="pill-row">
+          <span class="pill pill-warn">HELD <b id="m-held">0</b></span>
+          <span class="pill pill-ok">PAID <b id="m-paid">0</b></span>
+          <span class="pill pill-muted">EXP <b id="m-expired">0</b></span>
+        </div>
+        <span class="hint">State machine: HELD → PAID | EXPIRED</span>
+      </div>
+      <div class="card metric-card">
+        <span class="label">Outbox Events</span>
+        <div class="pill-row">
+          <span class="pill pill-warn">PENDING <b id="m-pending">0</b></span>
+          <span class="pill pill-ok">PUBLISHED <b id="m-published">0</b></span>
+        </div>
+        <span class="hint">Max retries: <b id="m-retry">0</b> (SKIP LOCKED relay)</span>
+      </div>
+      <div class="card metric-card">
+        <span class="label">Processed Webhooks</span>
+        <span id="m-webhooks" class="value">0</span>
+        <span class="hint">Idempotent PRIMARY KEY dedupe</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="card control-card">
+        <h3>1. Concurrency (No Oversell)</h3>
+        <p>Fires 100 parallel <code>POST /reservations</code> requests against 5 seats using <code>SELECT ... FOR UPDATE</code>.</p>
+        <button id="btn-oversell" class="btn btn-primary">Fire 100 Concurrent Holds</button>
+      </div>
+
+      <div class="card control-card">
+        <h3>2. Hold + IDOR + AES-256-GCM</h3>
+        <p>Creates 1 hold for <code>user-a</code>, decrypts ticket code for owner, verifies <code>user-b</code> gets <code>404</code>.</p>
+        <div class="btn-group">
+          <button id="btn-hold" class="btn btn-primary">Hold 1 Seat (user-a)</button>
+          <button id="btn-idor" class="btn btn-secondary">Test IDOR (a vs b)</button>
+        </div>
+      </div>
+
+      <div class="card control-card">
+        <h3>3. HMAC Webhooks &amp; Outbox</h3>
+        <p>Tests server-signed <code>timestamp.rawBody</code> HMAC, replay checks, and 5x concurrent duplicate delivery.</p>
+        <div class="btn-group">
+          <button id="btn-wh-valid" class="btn btn-ok">Valid</button>
+          <button id="btn-wh-tampered" class="btn btn-danger">Tampered</button>
+          <button id="btn-wh-expired" class="btn btn-danger">Expired</button>
+          <button id="btn-wh-dup" class="btn btn-warn">5x Duplicate</button>
+        </div>
+      </div>
+
+      <div class="card control-card">
+        <h3>4. Atomic Redis Rate Limit</h3>
+        <p>Fires 12 rapid requests as <code>spam-user</code> through the Lua <code>INCR + EXPIRE</code> limiter (limit: 10 / 10s).</p>
+        <button id="btn-ratelimit" class="btn btn-primary">Burst 12 Requests</button>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>Recent Reservations</h3>
+          <span class="hint">Active target: <code id="active-res-id">none</code></span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Seats</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body">
+            <tr><td colspan="4" class="empty">No reservations yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Live Action Log</h3>
+          <button id="btn-clear-log" class="btn btn-ghost">Clear</button>
+        </div>
+        <div id="log" class="log"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Demo built by <a href="https://talhus.dev" target="_blank" rel="noreferrer">talhus.dev</a>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
