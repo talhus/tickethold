@@ -1,7 +1,13 @@
-# Environment
+# Environment files (keep templates tracked)
 .env
+.env.*
+*.env
+!.env.example
+!.env.production.example
 
-# Local security / SaaS roadmap notes
+# Local logs and private notes
+*.log
+logs/
 SECURITY_HARDENING_NOTES.md
 
 # Go build artifacts

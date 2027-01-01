@@ -36,16 +36,15 @@ jobs:
       group: deploy-tickethold
       cancel-in-progress: false
     steps:
-      - name: Pull & rebuild on VPS
-        uses: appleboy/ssh-action@v1
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
           script: |
             set -e
-            cd "${{ secrets.VPS_APP_DIR }}"
-            git pull --ff-only origin main
-            docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+            cd /opt/apps/tickethold
+            git pull origin main
+            docker compose -f docker-compose.prod.yml --env-file .env up -d --build
             docker image prune -f

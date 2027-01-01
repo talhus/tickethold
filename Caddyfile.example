@@ -1,17 +1,17 @@
-# Append this block to your existing /etc/caddy/Caddyfile on the VPS.
-# Ensure DNS has an A record pointing tickethold.talhus.dev to your VPS IP.
+# Append this block to /etc/caddy/Caddyfile on the VPS.
+# Ensure DNS has an A record: tickethold.talhus.dev -> VPS IP.
 
 tickethold.talhus.dev {
 	encode gzip zstd
 
 	# Disable response buffering for Server-Sent Events (SSE).
 	handle /events/* {
-		reverse_proxy 127.0.0.1:8085 {
+		reverse_proxy 127.0.0.1:8082 {
 			flush_interval -1
 		}
 	}
 
 	handle {
-		reverse_proxy 127.0.0.1:8085
+		reverse_proxy 127.0.0.1:8082
 	}
 }

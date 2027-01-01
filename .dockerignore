@@ -1,6 +1,10 @@
 .git
 .github
 .env
+.env.*
+*.env
+*.log
+logs
 SECURITY_HARDENING_NOTES.md
 README.md
 docs
